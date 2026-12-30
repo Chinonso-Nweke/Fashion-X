@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node tests/stylist.test.js && node tests/handler.test.js && node tests/weather.test.js"
   },
   "dependencies": {
     "next": "14.0.0",
