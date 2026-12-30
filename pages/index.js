@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import Head from 'next/head';
 import { supabase } from '../lib/supabase';
 import Auth from '../components/Auth';
+import NewPassword from '../components/NewPassword';
 import Wardrobe from '../components/Wardrobe';
 import Stylist from '../components/Stylist';
 import Saved from '../components/Saved';
@@ -12,6 +13,7 @@ const TABS = [['wardrobe', 'Wardrobe'], ['stylist', 'Stylist'], ['saved', 'Saved
 export default function Home() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [recovering, setRecovering] = useState(false);
   const [wardrobe, setWardrobe] = useState([]);
   const [tab, setTab] = useState('wardrobe');
   const [toast, setToast] = useState('');
@@ -21,7 +23,7 @@ export default function Home() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => { setSession(session); setLoading(false); });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((e, s) => { if (e === 'PASSWORD_RECOVERY') setRecovering(true); setSession(s); });
     return () => subscription.unsubscribe();
   }, []);
 
@@ -45,6 +47,7 @@ export default function Home() {
 
   if (loading) return <div className="loader-screen"><div className="loader-dot" /></div>;
   if (!session) return <Auth />;
+  if (recovering) return <NewPassword onDone={() => { setRecovering(false); notify('Password updated.'); }} />;
 
   return (
     <>
